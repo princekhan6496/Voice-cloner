@@ -1,7 +1,7 @@
 fastapi
 uvicorn
 python-multipart
-TTS
+TTS==0.22.0
 torch
 numpy
 scipy
