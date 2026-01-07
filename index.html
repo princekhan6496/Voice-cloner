@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Voice Cloner</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    max-width: 600px;
+    margin: 40px auto;
+}
+
+textarea, select, input, button {
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px;
+}
+
+button {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+#loader {
+    display: none;
+    margin-top: 15px;
+}
+
+#progress-container {
+    width: 100%;
+    background: #ddd;
+    margin-top: 10px;
+    display: none;
+}
+
+#progress-bar {
+    width: 0%;
+    height: 20px;
+    background: #4CAF50;
+    transition: width 0.3s;
+}
+
+#status {
+    margin-top: 10px;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🎙 AI Voice Cloner</h2>
+
+<label>Enter Text in Choosen Language</label>
+<textarea id="text" rows="4">नमस्ते, यह मेरी आवाज है</textarea>
+
+<label>Select Accent/Language</label>
+<select id="language">
+    <option value="hi">Indian (Hindi)</option>
+<option value="en">American (English)</option>
+<option value="es">Spanish</option>
+<option value="fr">French</option>
+<option value="de">German</option>
+<option value="it">Italian</option>
+<option value="pt">Portuguese</option>
+<option value="pl">Polish</option>
+<option value="tr">Turkish</option>
+<option value="ru">Russian</option>
+<option value="nl">Dutch</option>
+<option value="cs">Czech</option>
+<option value="ar">Arabic</option>
+<option value="zh-cn">Chinese (Simplified)</option>
+<option value="hu">Hungarian</option>
+<option value="ko">Korean</option>
+<option value="ja">Japanese</option>
+
+</select>
+
+<label>Upload Voice Sample</label>
+<input type="file" id="audio" accept=".wav,.m4a,.mp3">
+
+<button id="btn" onclick="cloneVoice()">Generate Voice</button>
+
+<div id="loader">⏳ Generating voice, please wait...</div>
+
+<div id="progress-container">
+    <div id="progress-bar"></div>
+</div>
+
+<div id="status"></div>
+
+<hr>
+
+<h3>Output</h3>
+<audio id="player" controls></audio>
+<br><br>
+<a id="download" download="cloned_voice.wav">⬇ Download</a>
+
+<script>
+async function cloneVoice() {
+    const btn = document.getElementById("btn");
+    const loader = document.getElementById("loader");
+    const progressContainer = document.getElementById("progress-container");
+    const progressBar = document.getElementById("progress-bar");
+    const status = document.getElementById("status");
+
+    const text = document.getElementById("text").value;
+    const language = document.getElementById("language").value;
+    const audioFile = document.getElementById("audio").files[0];
+
+    if (!audioFile) {
+        alert("Please upload a voice sample");
+        return;
+    }
+
+    btn.disabled = true;
+    loader.style.display = "block";
+    progressContainer.style.display = "block";
+    status.innerText = "Uploading & processing audio...";
+    progressBar.style.width = "10%";
+
+    const formData = new FormData();
+    formData.append("text", text);
+    formData.append("language", language);
+    formData.append("audio", audioFile);
+
+    // Fake progress animation (backend is blocking)
+    let progress = 10;
+    const interval = setInterval(() => {
+        if (progress < 90) {
+            progress += 5;
+            progressBar.style.width = progress + "%";
+        }
+    }, 800);
+
+    const response = await fetch("http://127.0.0.1:8000/clone", {
+        method: "POST",
+        body: formData
+    });
+
+    clearInterval(interval);
+
+    if (!response.ok) {
+        alert("Error generating voice");
+        btn.disabled = false;
+        loader.style.display = "none";
+        return;
+    }
+
+    progressBar.style.width = "100%";
+    status.innerText = "Voice generated successfully 🎉";
+
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+
+    document.getElementById("player").src = url;
+    document.getElementById("download").href = url;
+
+    loader.style.display = "none";
+    btn.disabled = false;
+}
+</script>
+
+</body>
+</html>
