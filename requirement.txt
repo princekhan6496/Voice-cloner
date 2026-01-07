@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+python-multipart
+TTS
+torch
+numpy
+scipy
+soundfile
